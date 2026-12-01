@@ -21,6 +21,9 @@ struct HTMLTextTests {
     @Test func zeroWidthMarksInWordsStay() {
         let persian = "\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"
         #expect(HTMLText.plain("<p>\(persian)</p>") == persian)
+        // Written by name, as a mail's HTML may, it is the same mark.
+        #expect(HTMLText.plain("<p>\u{0645}\u{06CC}&zwnj;\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}</p>") == persian)
+        #expect(HTMLText.plain("&#128105;&zwj;&#128187;") == "\u{1F469}\u{200D}\u{1F4BB}")
         let thai = "\u{0E2A}\u{0E27}\u{0E31}\u{0E2A}\u{0E14}\u{0E35}\u{200B}\u{0E04}\u{0E23}\u{0E31}\u{0E1A}"
         #expect(HTMLText.plain("<p>\(thai)</p>") == thai)
     }
