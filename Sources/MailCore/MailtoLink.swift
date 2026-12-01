@@ -49,18 +49,30 @@ public struct MailtoLink: Equatable {
     public var people: [String] { (to + cc + bcc).map { $0.lowercased() } }
 
     /// "a@x.com,b@y.com", percent-encoded or not, as the addresses that read
-    /// as one. Read before it is split: a page that encodes the whole list
-    /// (encodeURIComponent) writes its commas as %2C. A comma inside quotes
-    /// is part of an address ("last,first"@x.com), not between two.
+    /// as one. A page that encodes the whole list (encodeURIComponent) writes
+    /// its commas as %2C, which part it too; a comma inside quotes is part of
+    /// an address ("last,first"@x.com). The list is parted as written and
+    /// each part read alone, so one that doesn't decode leaves the others.
     static func addresses(_ list: String) -> [String] {
         var parts = [""]
-        var quoted = false
-        for character in list.removingPercentEncoding ?? list {
-            if character == "\"" { quoted.toggle() }
-            if character == ",", !quoted { parts.append("") } else { parts[parts.count - 1].append(character) }
+        var quoted = false, escaped = false
+        var rest = Substring(list)
+        while let first = rest.first {
+            var character = first
+            var written = String(first)
+            if first == "%", let byte = UInt8(rest.dropFirst().prefix(2), radix: 16), byte < 0x80 {
+                character = Character(Unicode.Scalar(byte))
+                written = String(rest.prefix(3))
+            }
+            rest = rest.dropFirst(written.count)
+            if escaped { escaped = false }
+            else if quoted, character == "\\" { escaped = true }
+            else if character == "\"" { quoted.toggle() }
+            else if character == ",", !quoted { parts.append(""); continue }
+            parts[parts.count - 1] += written
         }
         return parts.compactMap { part in
-            let address = part.trimmingCharacters(in: .whitespaces)
+            let address = (part.removingPercentEncoding ?? part).trimmingCharacters(in: .whitespaces)
             return MailAddress.valid(address) ? address : nil
         }
     }
