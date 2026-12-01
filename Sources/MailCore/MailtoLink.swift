@@ -48,9 +48,11 @@ public struct MailtoLink: Equatable {
     /// its draft by.
     public var people: [String] { (to + cc + bcc).map { $0.lowercased() } }
 
-    /// "a@x.com,b@y.com", percent-encoded or not, as the addresses that read as one.
+    /// "a@x.com,b@y.com", percent-encoded or not, as the addresses that read
+    /// as one. A page that encodes the whole list (encodeURIComponent) writes
+    /// its commas as %2C, which split it too.
     static func addresses(_ list: String) -> [String] {
-        list.split(separator: ",").compactMap { part in
+        list.replacingOccurrences(of: "%2C", with: ",", options: .caseInsensitive).split(separator: ",").compactMap { part in
             let address = (String(part).removingPercentEncoding ?? String(part)).trimmingCharacters(in: .whitespaces)
             return MailAddress.valid(address) ? address : nil
         }

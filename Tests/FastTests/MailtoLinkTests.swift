@@ -35,6 +35,15 @@ struct MailtoLinkTests {
         #expect(link("mailto:%20a%40x.com%20")?.to == ["a@x.com"])
     }
 
+    /// A page that encodes the whole list (encodeURIComponent) writes its
+    /// commas as %2C: still one address each.
+    @Test func encodedCommasSplitTheList() {
+        let made = link("mailto:a%40x.com%2Cb%40y.com?cc=c%40z.com%2c%20d%40z.com&bcc=e@z.com%2Cnobody")
+        #expect(made?.to == ["a@x.com", "b@y.com"])
+        #expect(made?.cc == ["c@z.com", "d@z.com"])
+        #expect(made?.bcc == ["e@z.com"])
+    }
+
     /// A line break in the subject is a space: it can't begin a header.
     @Test func subjectIsOneLine() {
         #expect(link("mailto:a@x.com?subject=Hi%0D%0ABcc:%20evil@x.com")?.subject == "Hi Bcc: evil@x.com")
