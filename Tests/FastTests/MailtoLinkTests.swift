@@ -42,6 +42,9 @@ struct MailtoLinkTests {
         #expect(made?.to == ["a@x.com", "b@y.com"])
         #expect(made?.cc == ["c@z.com", "d@z.com"])
         #expect(made?.bcc == ["e@z.com"])
+        // A comma inside quotes belongs to the address, encoded or not.
+        #expect(link("mailto:%22last%2Cfirst%22%40x.com%2Cb%40y.com")?.to == ["\"last,first\"@x.com", "b@y.com"])
+        #expect(link("mailto:%22last,first%22@x.com,b@y.com")?.to == ["\"last,first\"@x.com", "b@y.com"])
     }
 
     /// A line break in the subject is a space: it can't begin a header.
